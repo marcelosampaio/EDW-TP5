@@ -37,7 +37,45 @@ namespace EDW_TP5.Migrations
 
                     b.HasIndex("EventoId");
 
+                    b.HasIndex("QrCode")
+                        .IsUnique();
+
                     b.ToTable("CarteirasDigitais");
+                });
+
+            modelBuilder.Entity("EDW_TP5.Models.Consumo", b =>
+                {
+                    b.Property<int>("ConsumoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CarteiraDigitalId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DataHora")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProdutoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Valor")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VendedorId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ConsumoId");
+
+                    b.HasIndex("CarteiraDigitalId");
+
+                    b.HasIndex("ProdutoId");
+
+                    b.HasIndex("VendedorId");
+
+                    b.ToTable("Consumos");
                 });
 
             modelBuilder.Entity("EDW_TP5.Models.Evento", b =>
@@ -272,6 +310,33 @@ namespace EDW_TP5.Migrations
                         .IsRequired();
 
                     b.Navigation("Evento");
+                });
+
+            modelBuilder.Entity("EDW_TP5.Models.Consumo", b =>
+                {
+                    b.HasOne("EDW_TP5.Models.CarteiraDigital", "CarteiraDigital")
+                        .WithMany()
+                        .HasForeignKey("CarteiraDigitalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EDW_TP5.Models.Produto", "Produto")
+                        .WithMany()
+                        .HasForeignKey("ProdutoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EDW_TP5.Models.Vendedor", "Vendedor")
+                        .WithMany()
+                        .HasForeignKey("VendedorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CarteiraDigital");
+
+                    b.Navigation("Produto");
+
+                    b.Navigation("Vendedor");
                 });
 
             modelBuilder.Entity("EDW_TP5.Models.PontoDeVenda", b =>

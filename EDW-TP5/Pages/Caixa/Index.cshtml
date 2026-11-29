@@ -1,0 +1,51 @@
+@page
+@model EDW_TP5.Pages.Caixa.IndexModel
+
+@{
+    ViewData["Title"] = "Caixa";
+}
+
+<h1>Caixa</h1>
+
+<h4>Criar Carteira Digital</h4>
+<hr />
+
+@if (Model.CarteiraCriada is null)
+{
+    <form method="post">
+        <div class="mb-3">
+            <label asp-for="SaldoInicial" class="form-label">
+                Saldo inicial (R$)
+            </label>
+            <input asp-for="SaldoInicial"
+                   type="number"
+                   min="0.01"
+                   step="0.01"
+                   class="form-control" />
+            <span asp-validation-for="SaldoInicial"
+                  class="text-danger"></span>
+        </div>
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <button type="submit" class="btn btn-primary">
+            Criar Carteira
+        </button>
+    </form>
+}
+else
+{
+    <div class="alert alert-success">
+        <h5>Carteira criada com sucesso!</h5>
+
+        <p>
+            <strong>Identificador:</strong> @Model.CarteiraCriada.QrCode
+        </p>
+
+        <p>
+            <strong>Saldo inicial:</strong> R$
+            @Model.CarteiraCriada.Saldo.ToString("N2")
+        </p>
+    </div>
+}

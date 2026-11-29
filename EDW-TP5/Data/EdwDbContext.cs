@@ -11,6 +11,7 @@ public class EdwDbContext(DbContextOptions<EdwDbContext> options)
     public DbSet<Produto> Produtos => Set<Produto>();
     public DbSet<PontoDeVenda> PontosDeVenda => Set<PontoDeVenda>();
     public DbSet<CarteiraDigital> CarteirasDigitais => Set<CarteiraDigital>();
+    public DbSet<Consumo> Consumos => Set<Consumo>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,6 +42,10 @@ public class EdwDbContext(DbContextOptions<EdwDbContext> options)
             .HasOne(carteira => carteira.Evento)
             .WithMany()
             .HasForeignKey(carteira => carteira.EventoId);
+
+        modelBuilder.Entity<CarteiraDigital>()
+            .HasIndex(carteira => carteira.QrCode)
+            .IsUnique();
 
         modelBuilder.Entity<PontoDeVenda>()
             .HasMany(ponto => ponto.Produtos)
@@ -145,6 +150,21 @@ public class EdwDbContext(DbContextOptions<EdwDbContext> options)
                 PontoDeVendaId = 2
             }
         );
+
+        modelBuilder.Entity<Consumo>()
+            .HasOne(consumo => consumo.CarteiraDigital)
+            .WithMany()
+            .HasForeignKey(consumo => consumo.CarteiraDigitalId);
+
+        modelBuilder.Entity<Consumo>()
+            .HasOne(consumo => consumo.Produto)
+            .WithMany()
+            .HasForeignKey(consumo => consumo.ProdutoId);
+
+        modelBuilder.Entity<Consumo>()
+            .HasOne(consumo => consumo.Vendedor)
+            .WithMany()
+            .HasForeignKey(consumo => consumo.VendedorId);
 
         base.OnModelCreating(modelBuilder);
     }
