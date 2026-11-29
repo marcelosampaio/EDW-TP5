@@ -1,0 +1,144 @@
+
+@page
+@model EDW_TP5.Pages.Vendedor.IndexModel
+
+@{
+    ViewData["Title"] = "Vendedor";
+}
+
+<h1>Vendedor</h1>
+
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="VendedorId" class="form-label">Vendedor</label>
+        <select asp-for="VendedorId" class="form-select">
+            <option value="">Selecione um vendedor</option>
+            @foreach (var vendedor in Model.Vendedores)
+            {
+                <option value="@vendedor.FuncionarioId">
+                    @vendedor.Nome
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="QrCode" class="form-label">QR Code da Carteira</label>
+        <input asp-for="QrCode" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Identificar carteira
+    </button>
+</form>
+
+@if (Model.Mensagem is not null && Model.ValorSolicitado is null)
+{
+    <div class="alert alert-warning mt-3">
+        @Model.Mensagem
+    </div>
+}
+
+@if (Model.ValorSolicitado is not null)
+{
+    @if (Model.ConsumoRegistrado)
+    {
+        <div class="alert alert-success mt-3">
+            <h4>Consumo realizado com sucesso!</h4>
+
+            <p>
+                <strong>Produto:</strong> @Model.ProdutoConsumido
+            </p>
+
+            <p>
+                <strong>Quantidade:</strong> @Model.QuantidadeConsumida
+            </p>
+
+            <p>
+                <strong>Total:</strong>
+                R$ @Model.ValorSolicitado.Value.ToString("N2")
+            </p>
+
+            <p>
+                <strong>Saldo anterior:</strong>
+                R$ @Model.SaldoAnterior!.Value.ToString("N2")
+            </p>
+
+            <p>
+                <strong>Saldo atualizado:</strong>
+                R$ @Model.SaldoAtualizado!.Value.ToString("N2")
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger mt-3">
+            <h4>Consumo não autorizado</h4>
+
+            <p>
+                <strong>Saldo disponível:</strong>
+                R$ @Model.SaldoAnterior!.Value.ToString("N2")
+            </p>
+
+            <p>
+                <strong>Valor solicitado:</strong>
+                R$ @Model.ValorSolicitado.Value.ToString("N2")
+            </p>
+
+            <p>
+                <strong>Diferença:</strong>
+                R$ @((Model.ValorSolicitado.Value - Model.SaldoAnterior!.Value).ToString("N2"))
+            </p>
+
+            <strong>Nenhum débito foi realizado.</strong>
+        </div>
+    }
+}
+
+@if (Model.Carteira is not null)
+{
+    <div class="alert alert-info mt-3">
+        <h5>Carteira identificada</h5>
+
+        <p>
+            <strong>Identificador:</strong> @Model.Carteira.QrCode
+        </p>
+
+        <p>
+            <strong>Saldo disponível:</strong>
+            R$ @Model.Carteira.Saldo.ToString("N2")
+        </p>
+    </div>
+}
+
+@if (Model.Produtos.Count > 0 && Model.Carteira is not null)
+{
+    <h2 class="mt-4">Registrar Consumo</h2>
+
+    <form method="post">
+        <input type="hidden" asp-for="VendedorId" />
+        <input type="hidden" asp-for="QrCode" />
+
+        <div class="mb-3">
+            <label asp-for="ProdutoId" class="form-label">Produto</label>
+            <select asp-for="ProdutoId" class="form-select">
+                <option value="">Selecione um produto</option>
+                @foreach (var produto in Model.Produtos)
+                {
+                    <option value="@produto.ProdutoId">
+                        @produto.Nome - R$ @produto.Preco.ToString("N2")
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Quantidade" class="form-label">Quantidade</label>
+            <input asp-for="Quantidade" type="number" min="1" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Confirmar consumo
+        </button>
+    </form>
+}
